@@ -1,0 +1,13 @@
+<!-- Add to /var/ossec/etc/decoders/local_decoder.xml on the Wazuh manager -->
+<!-- Pi-hole (dnsmasq) DNS logs -->
+<decoder name="pihole-query">
+  <prematch type="pcre2">query\[[A-Z0-9]+\] \S+ from </prematch>
+  <regex type="pcre2">query\[(\w+)\] (\S+) from (\S+)</regex>
+  <order>query_type,domain,srcip</order>
+</decoder>
+
+<decoder name="pihole-blocked">
+  <prematch type="pcre2">(?:gravity|regex|exactly) blocked </prematch>
+  <regex type="pcre2">(\w+) blocked (?:\(CNAME\) )?(\S+) is (\S+)</regex>
+  <order>blocklist,domain,answer</order>
+</decoder>

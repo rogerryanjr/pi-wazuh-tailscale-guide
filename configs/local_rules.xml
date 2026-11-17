@@ -1,0 +1,19 @@
+<!-- Add to /var/ossec/etc/rules/local_rules.xml on the Wazuh manager -->
+<group name="pihole,dns,">
+  <!-- Level 0: queries are decoded but not stored as alerts (too noisy). Part 4 started at level 3. -->
+  <rule id="100101" level="0">
+    <decoded_as>pihole-query</decoded_as>
+    <description>Pi-hole: $(srcip) queried $(domain) ($(query_type))</description>
+  </rule>
+
+  <rule id="100102" level="5">
+    <decoded_as>pihole-blocked</decoded_as>
+    <description>Pi-hole blocked $(domain) ($(blocklist))</description>
+  </rule>
+
+  <rule id="100103" level="0">
+    <if_sid>100102</if_sid>
+    <field name="answer" type="pcre2">^NODATA$</field>
+    <description>Pi-hole duplicate block (NODATA) - ignored</description>
+  </rule>
+</group>

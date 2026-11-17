@@ -1,0 +1,15 @@
+// Tailscale access control policy (login.tailscale.com/admin/acls)
+// Replace PI_TS_IP and WAZUH_TS_IP with your devices' Tailscale addresses (tailscale ip -4).
+{
+  "hosts": {
+    "pi4":      "PI_TS_IP",
+    "wazuh-vm": "WAZUH_TS_IP"
+  },
+  "acls": [
+    // Only the Pi can reach the Wazuh manager's agent ports
+    { "action": "accept", "src": ["pi4"], "dst": ["wazuh-vm:1514,1515"] },
+    // My devices can SSH to the Pi, use Pi-hole for DNS (53, added in Part 8),
+    // and open Pi-hole's admin page over HTTP or HTTPS
+    { "action": "accept", "src": ["autogroup:member"], "dst": ["pi4:22,53,80,443"] }
+  ]
+}

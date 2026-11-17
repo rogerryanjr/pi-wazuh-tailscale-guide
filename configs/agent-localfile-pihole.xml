@@ -1,0 +1,5 @@
+<!-- Add inside <ossec_config> in /var/ossec/etc/ossec.conf on the Pi (Wazuh agent) -->
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/pihole/pihole.log</location>
+</localfile>
