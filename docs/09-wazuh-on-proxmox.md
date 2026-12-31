@@ -745,4 +745,4 @@ This doesn't test Proxmox's **Start at boot** setting, which only applies when t
 
 - [ ] Delete the snapshots once I'm confident in the new server
 
-[← Back to overview](../README.md)
+[Next: Part 10 (Update): A hardening pass across the lab →](10-hardening-pass.md) · [Back to overview](../README.md)

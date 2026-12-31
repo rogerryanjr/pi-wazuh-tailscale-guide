@@ -24,12 +24,14 @@ Nothing in the lab is exposed to the internet.
 
 **So I gave the SIEM a permanent home.** I upgraded my Lenovo M70q to 48 GB of RAM and rebuilt Wazuh on it as a Proxmox VM. I carried over my custom rules and hardening, moved the Pi's agent across, and proved the whole setup comes back on its own after a restart ([Part 9](docs/09-wazuh-on-proxmox.md)).
 
+**Then I tested everything I'd built.** I scanned each machine's open ports, patched everything, and checked the security controls on the Proxmox server one by one. That turned up a real gap: SSH accepted root's password, bypassing the two-factor login on the web interface. I closed it, fixed six more CIS checks on the Pi, and sorted its remaining vulnerabilities into what I could remove and what has to wait for Debian ([Part 10](docs/10-hardening-pass.md)).
+
 ## Results
 
 | | Before | After |
 | --- | --- | --- |
 | Known vulnerabilities on the Pi | 46 (2 Critical, 12 High) | **23** (0 Critical, 3 High) after Part 5 |
-| CIS Debian 13 Benchmark score | 43% (80 passed) | **55%** (102 passed) after Part 6 |
+| CIS Debian 13 Benchmark score | 43% (80 passed) | **57%** (109 passed) after Part 10 |
 | DNS activity in the SIEM | Not collected | Every query and every blocked domain, kept for 45 days |
 | Devices that can reach the SIEM's agent ports | Everything on the tailnet | **Only the Pi** |
 | When the SIEM is watching | Only while my laptop is on | **Around the clock**, restarting on its own |
@@ -52,6 +54,7 @@ Each part ends with something you can see working before you move on.
 | [7. Lock the SIEM to the Pi](docs/07-network-isolation.md) | Finding a firewall bypass and fixing it with Tailscale access controls |
 | [8. Troubleshooting a Pi outage](docs/08-troubleshooting-pi-outage.md) | Rebuilding an outage timeline, restoring DNS, and Pi-hole on any network |
 | [9. An always-on Wazuh server on Proxmox](docs/09-wazuh-on-proxmox.md) | Rebuilding Wazuh on Proxmox and moving the Pi's agent to it |
+| [10. A hardening pass across the lab](docs/10-hardening-pass.md) | Port scans, patching, verifying the Proxmox server, CIS fixes on the Pi, and vulnerability triage |
 
 ## Following along
 
@@ -91,6 +94,7 @@ Each part ends with something you can see working before you move on.
 | `WAZUH_PVE_IP` | The Proxmox Wazuh VM's fixed address (Part 9) | You choose it; check it's free with `ping` |
 | `WAZUH_PVE_TS_IP` | The Proxmox Wazuh VM's Tailscale address (Part 9) | `tailscale ip -4` on the VM |
 | `VM_CURRENT_IP` | The address the router first gave the new VM (Part 9) | `ip -br addr` in the VM's console |
+| `MAC_LAN_IP` | Your Mac's reserved address on your home network (Part 10) | System Settings → Wi-Fi → Details, then reserve it in your router |
 
 A few labels only appear in screenshots: `DEVICE_IP` (another device on my network), `PHONE_TS_IP` (my phone's Tailscale address), `MAC_ADDRESS` (a network card address) and `fe80::(hidden)` (an IPv6 link-local address).
 
@@ -112,9 +116,9 @@ Placeholders are plain capitals rather than `<brackets>`, so a command pasted be
 
 ## What's next
 
-- Patch the Pi again (new CVEs have been published since Part 5) and work through the remaining CIS checks
+- Add auditd to the Pi (about 25 CIS checks) and back up its SD card
 - Add my Mac as a Wazuh agent
-- Harden the Proxmox server and the Pi further
+- Add a Wazuh agent to the Proxmox server, and limit its home-network access to my Mac
 - Install an 800 GB SSD in the M70q for VM backups
 - Retire the old Wazuh VM on my laptop once the new server has proven itself
 - Add an Active Directory domain controller on Proxmox, and agents for my attack lab (Kali, Windows 11, DVWA), to see what Wazuh detects
@@ -125,7 +129,7 @@ Placeholders are plain capitals rather than `<brackets>`, so a command pasted be
 ```
 pi-wazuh-tailscale-guide/
 ├── README.md        this page
-├── docs/            the guide, Parts 1–9
+├── docs/            the guide, Parts 1–10
 ├── configs/         decoders, rules, SSH hardening, Tailscale policy
 ├── evidence/        CSV exports from Wazuh (vulnerabilities, CIS before and after)
 └── images/          screenshots, numbered by part, and the topology map
